@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas Marvin – 12 Days of Christmas</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; min-height:100vh; padding-bottom:50px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: linear-gradient(180deg,#0b1330,#1d2b5c 60%,#2b3a78); color:#fff; overflow-x:hidden; }
+
+  /* ---------- lights (top + bottom strings) ---------- */
+  .lights { display:flex; justify-content:space-between; padding:0 6px; position:relative; z-index:5; height:40px; }
+  .lights.bottom { position:fixed; left:0; right:0; bottom:0; height:38px; align-items:flex-end; pointer-events:none; }
+  .lights.bottom i { transform-origin:bottom center; }
+  .lights i { width:13px; height:22px; margin-top:4px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    transform-origin: top center; animation: twinkle 1s ease-in-out infinite, swing 1.4s ease-in-out infinite;
+    box-shadow:0 0 14px 4px currentColor; }
+  @keyframes twinkle { 0%,100%{opacity:.25;filter:brightness(.7)} 50%{opacity:1;filter:brightness(1.7)} }
+  @keyframes swing { 0%,100%{rotate:-9deg} 50%{rotate:9deg} }
+
+  h1 { text-align:center; font-size:clamp(1.7rem,8vw,2.6rem); margin:10px 8px 2px; font-weight:900;
+    background:linear-gradient(90deg,#ff6b6b,#ffd36b,#7be0a0,#6bc4ff,#d46bff,#ff6b6b); background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation: shift 4s linear infinite, pop 1s ease-in-out infinite alternate; }
+  @keyframes shift { to { background-position:300% 0; } }
+  @keyframes pop { from{transform:scale(1) rotate(-1.5deg)} to{transform:scale(1.07) rotate(1.5deg)} }
+
+  .tabs { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:8px 10px; position:relative; z-index:3; }
+  .tabs button { background:#ffffff18; color:#fff; border:1px solid #ffffff40; border-radius:20px; padding:8px 12px; font-size:.85rem; }
+  .tabs button.on { background:#ffffff40; }
+  .stage { max-width:560px; margin:0 auto; padding:0 10px 28px; position:relative; z-index:2; }
+  .scene { display:none; } .scene.on { display:block; }
+  svg.scn { width:100%; height:auto; display:block; background:linear-gradient(#0e1a45,#26397a); border-radius:16px;
+    animation: glow 3s linear infinite; }
+  @keyframes glow { 0%,100%{box-shadow:0 0 22px 3px #ff4d4d} 20%{box-shadow:0 0 22px 3px #ffd34d} 40%{box-shadow:0 0 22px 3px #4dff88}
+    60%{box-shadow:0 0 22px 3px #4db8ff} 80%{box-shadow:0 0 22px 3px #d46bff} }
+  .cap { text-align:center; font-style:italic; min-height:3em; margin:10px 4px; font-size:1.02rem; }
+  .player { position:relative; min-height:152px; border-radius:12px; background:#ffffff14; }
+  .player::before { content:"Loading the Spotify player… if nothing shows up here, use the green button below."; position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center; padding:18px; text-align:center; font-size:.9rem; opacity:.85; }
+  .player iframe { position:relative; z-index:1; width:100%; height:152px; border:0; border-radius:12px; }
+  .hint { font-size:.8rem; opacity:.75; text-align:center; margin-top:6px; }
+  a.yt { display:block; text-align:center; background:#ff2d2d; color:#fff; text-decoration:none; font-weight:700;
+    font-size:1.1rem; padding:16px; border-radius:14px; box-shadow:0 4px 16px #0006; animation: ytpulse 1s ease-in-out infinite alternate; }
+  a.sp { display:block; text-align:center; background:#1db954; color:#04210f; text-decoration:none; font-weight:800;
+    font-size:1.1rem; padding:15px; border-radius:14px; margin-top:10px; box-shadow:0 4px 16px #0006; }
+  @keyframes ytpulse { from{transform:scale(1)} to{transform:scale(1.03)} }
+  .snow { position:fixed; inset:0; pointer-events:none; z-index:1; }
+  .snow b { position:absolute; top:-20px; color:#fff; opacity:.85; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) translateX(40px) rotate(360deg); } }
+
+  /* ---------- shared SVG animation classes (never on an element that also has a transform attribute) ---------- */
+  .eye { animation: dim 1.2s ease-in-out infinite; }
+  @keyframes dim { 0%,100%{opacity:1} 50%{opacity:.35} }
+  .tilt { transform: rotate(-8deg); transform-origin: 0 -20px; }
+  .legf { animation: leg .17s ease-in-out infinite alternate; transform-origin: top center; transform-box: fill-box; }
+  .legb { animation: leg .17s ease-in-out infinite alternate-reverse; transform-origin: top center; transform-box: fill-box; }
+  @keyframes leg { from{transform:rotate(-38deg)} to{transform:rotate(38deg)} }
+  .streak { animation: streak .45s linear infinite; }
+  @keyframes streak { from{transform:translateX(0)} to{transform:translateX(-480px)} }
+
+  /* scene 1 */
+  .trot { animation: trot .34s ease-in-out infinite; }
+  @keyframes trot { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-16px) rotate(4deg)} }
+  .hang { animation: hang .42s linear infinite; transform-origin: 0 54px; }
+  @keyframes hang { 0%{transform:translateY(0) rotate(-16deg)} 25%{transform:translateY(-34px) rotate(12deg)}
+    50%{transform:translateY(0) rotate(-22deg)} 75%{transform:translateY(-26px) rotate(18deg)} 100%{transform:translateY(0) rotate(-16deg)} }
+  .gb { animation: gb .3s ease-in-out infinite alternate; }
+  @keyframes gb { from{transform:translateY(0) rotate(-6deg)} to{transform:translateY(-10px) rotate(8deg)} }
+  .ground { animation: slide .35s linear infinite; }
+  @keyframes slide { to { transform: translateX(-80px); } }
+  .shake { animation: shake .22s linear infinite; }
+  @keyframes shake { 0%,100%{transform:translate(0,0)} 25%{transform:translate(3px,-2px)} 50%{transform:translate(-3px,2px)} 75%{transform:translate(2px,2px)} }
+  .puff { animation: puff .35s ease-out infinite; transform-box: fill-box; transform-origin:center; }
+  @keyframes puff { from{transform:translateX(0) scale(1);opacity:.9} to{transform:translateX(-60px) scale(.2);opacity:0} }
+
+  /* scene 2 (3.6 s loop) */
+  .deer  { animation: deer 3.6s linear infinite; }
+  @keyframes deer { 0%{transform:translateX(-120px);opacity:0} 3%{opacity:1}
+    52%{transform:translateX(243px)} 56%{transform:translateX(212px)} 60%{transform:translateX(243px)}
+    62%{transform:translateX(243px) rotate(10deg)} 66%{transform:translateX(236px) rotate(-5deg)}
+    90%{transform:translateX(236px)} 96%{opacity:1} 100%{transform:translateX(236px);opacity:0} }
+  .hop { animation: hop 3.6s linear infinite; }
+  @keyframes hop { 0%,17%{transform:translateY(0) rotate(0)} 28%{transform:translateY(-85px) rotate(180deg)} 40%,100%{transform:translateY(0) rotate(360deg)} }
+  .wob { animation: wob 3.6s linear infinite; }
+  @keyframes wob { 0%,52%{transform:rotate(0)} 56%{transform:rotate(16deg)} 62%{transform:rotate(-11deg)} 68%{transform:rotate(7deg)} 74%,100%{transform:rotate(0)} }
+  .mark { animation: mark 3.6s linear infinite; opacity:0; }
+  @keyframes mark { 0%,52%{opacity:0} 54%,92%{opacity:1} 97%,100%{opacity:0} }
+  .boom { animation: boom 3.6s linear infinite; opacity:0; transform-box: fill-box; transform-origin:center; }
+  @keyframes boom { 0%,52%{opacity:0;transform:scale(.3)} 56%{opacity:1;transform:scale(1.6)} 64%{opacity:1;transform:scale(1.1)} 70%,100%{opacity:0} }
+
+  /* scene 3 */
+  .dance { animation: dance .5s ease-in-out infinite alternate; transform-origin: 0 54px; }
+  @keyframes dance { from{transform:rotate(-8deg) translateY(0)} to{transform:rotate(8deg) translateY(-12px)} }
+  .slidebeard { animation: beard 1.8s ease-in infinite; }
+  @keyframes beard { 0%{transform:translateY(0)} 70%{transform:translateY(16px) rotate(3deg)} 80%{transform:translateY(-4px)} 90%,100%{transform:translateY(0)} }
+  .ho { opacity:0; animation: ho 1.6s infinite; transform-box: fill-box; transform-origin:center; font-weight:900; }
+  @keyframes ho { 0%{opacity:0;transform:scale(.2) rotate(-20deg)} 10%{opacity:1;transform:scale(1.5) rotate(8deg)} 20%,45%{opacity:1;transform:scale(1) rotate(-4deg)} 55%,100%{opacity:0} }
+  .gift { animation: gdrop 1.1s ease-in infinite; }
+  @keyframes gdrop { 0%{transform:translateY(-200px) rotate(0)} 80%,100%{transform:translateY(0) rotate(300deg)} }
+  .sack { animation: sack 1.1s ease-out infinite; transform-box: fill-box; transform-origin:bottom; }
+  @keyframes sack { 0%,76%{transform:scale(1,1)} 82%{transform:scale(1.14,.86)} 92%,100%{transform:scale(1,1)} }
+  .smoke { animation: smoke 1.6s ease-out infinite; transform-box: fill-box; transform-origin:center; }
+  @keyframes smoke { from{transform:translateY(0) scale(.5);opacity:.9} to{transform:translateY(-60px) scale(1.7);opacity:0} }
+  .star { animation: dim 1s ease-in-out infinite; }
+
+  /* scene 4 */
+  .bob  { animation: bob 1.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(4px)} }
+  .drop { animation: drop .7s cubic-bezier(.3,1.5,.5,1) both; }
+  @keyframes drop { from{transform:translateY(-200px) rotate(-90deg)} to{transform:translateY(0) rotate(0)} }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="lights" id="lights"></div>
+<div class="lights bottom" id="lights2"></div>
+<div class="snow" id="snow"></div>
+<h1>Merry Christmas Marvin</h1>
+
+<div class="stage">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- original gloomy robot. Wheel bottom is y=54, top of antenna y=-99 -->
+    <g id="bot">
+      <rect x="-3" y="-92" width="6" height="22" fill="#6b7785"/>
+      <circle cx="0" cy="-94" r="5" fill="#ff5a5a"/>
+      <rect x="-22" y="-18" width="44" height="44" rx="7" fill="#9aa7b3" stroke="#56606b" stroke-width="3"/>
+      <path d="M-22 -6 Q-42 8 -38 30" stroke="#6b7785" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M22 -6 Q42 8 38 30" stroke="#6b7785" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <circle cx="0" cy="40" r="14" fill="#3a4350" stroke="#1f2630" stroke-width="3"/>
+      <g class="tilt">
+        <rect x="-30" y="-72" width="60" height="50" rx="9" fill="#c4ccd4" stroke="#56606b" stroke-width="3"/>
+        <circle cx="0" cy="-47" r="11" fill="#ffd36b" class="eye"/>
+        <path d="M-12 -30 Q0 -36 12 -30" stroke="#56606b" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+    </g>
+    <g id="donkey">
+      <rect x="-48" y="18" width="10" height="38" rx="4" fill="#6c6e78" class="legb"/>
+      <rect x="22" y="20" width="10" height="38" rx="4" fill="#6c6e78" class="legb"/>
+      <ellipse cx="0" cy="0" rx="62" ry="30" fill="#8d8f98"/>
+      <rect x="-26" y="20" width="10" height="38" rx="4" fill="#767882" class="legf"/>
+      <rect x="44" y="18" width="10" height="38" rx="4" fill="#767882" class="legf"/>
+      <rect x="52" y="-44" width="30" height="62" rx="12" fill="#8d8f98" transform="rotate(25 60 0)"/>
+      <ellipse cx="88" cy="-24" rx="18" ry="13" fill="#a9abb3"/>
+      <circle cx="94" cy="-28" r="3" fill="#222"/>
+      <rect x="56" y="-70" width="8" height="26" rx="4" fill="#8d8f98" transform="rotate(-10 60 -44)"/>
+      <rect x="68" y="-68" width="8" height="26" rx="4" fill="#8d8f98" transform="rotate(10 72 -44)"/>
+      <path d="M-62 -6 Q-84 0 -80 24" stroke="#767882" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </g>
+    <g id="deer">
+      <rect x="-34" y="14" width="8" height="34" rx="3" fill="#6b4423" class="legb"/>
+      <rect x="16" y="16" width="8" height="34" rx="3" fill="#6b4423" class="legb"/>
+      <ellipse cx="0" cy="0" rx="46" ry="22" fill="#a0693a"/>
+      <rect x="-14" y="16" width="8" height="34" rx="3" fill="#7d4f28" class="legf"/>
+      <rect x="32" y="14" width="8" height="34" rx="3" fill="#7d4f28" class="legf"/>
+      <circle cx="56" cy="-22" r="17" fill="#a0693a"/>
+      <circle cx="71" cy="-17" r="8" fill="#5b3a1b"/>
+      <circle cx="60" cy="-28" r="3" fill="#222"/>
+      <path d="M48 -38 L42 -62 M42 -62 L34 -58 M42 -62 L46 -74 M58 -38 L62 -62 M62 -62 L70 -60" stroke="#6b4423" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- ============ Scene 4: 12 Days (unchanged) ============ -->
+<div class="scene on">
+  <svg class="scn" viewBox="0 0 400 260" role="img" aria-label="Robot receiving twelve days of gifts">
+    <rect y="214" width="400" height="46" fill="#e8f1ff"/>
+    <g transform="translate(62 174)"><g class="bob"><g transform="scale(.85)"><use href="#bot"/></g></g></g>
+    <text id="dayline" x="130" y="40" fill="#fff" font-size="20" font-weight="700">Day 1</text>
+    <g id="pile"></g>
+  </svg>
+  <div class="cap" id="daycap">One. Thrilling.</div>
+  <a class="yt" href="https://youtu.be/owK5tHjL0aE" target="_blank" rel="noopener">▶ Play the song on YouTube</a>
+  <div class="hint">This video can't play inside the page, so it opens in YouTube.</div>
+</div>
+</div>
+
+<script>
+  const colors = ["#ff4d4d","#ffd34d","#4dff88","#4db8ff","#d46bff"];
+  for (const id of ["lights","lights2"]) {
+    const L = document.getElementById(id);
+    for (let i=0;i<26;i++){ const e=document.createElement("i"); e.style.background=colors[i%5]; e.style.color=colors[i%5];
+      e.style.animationDelay=((i%5)*0.2)+"s,"+(i*0.12)+"s"; e.style.animationDuration=(0.8+(i%3)*0.3)+"s,"+(1.2+(i%4)*0.25)+"s"; L.appendChild(e); }
+  }
+  const S = document.getElementById("snow");
+  for (let i=0;i<70;i++){ const b=document.createElement("b"); b.textContent="❄"; b.style.left=Math.random()*100+"%";
+    b.style.fontSize=(10+Math.random()*18)+"px"; b.style.animationDuration=(4+Math.random()*6)+"s";
+    b.style.animationDelay=(-Math.random()*10)+"s"; S.appendChild(b); }
+
+  // scene 4 counter
+  const pile=document.getElementById("pile"), dl=document.getElementById("dayline"), dc=document.getElementById("daycap");
+  const items=["🍐","🕊️","🐔","🐦","💍","🦆","🦢","🥛","💃","🐸","🎺","🥁"];
+  const quips=["One. Thrilling.","Two. Wonderful.","Three. I'm beside myself.","Four. Is that all?","Five. Rings. How shiny.","Six. Geese. Everywhere.","Seven. More swans.","Eight. Milkmaids. Of course.","Nine. The noise.","Ten. Leaping. Why?","Eleven. Pipers. Please stop.","Twelve. Drummers. Finally, it ends."];
+  let day=0;
+  function tick(){
+    day=(day%12)+1; if(day===1) pile.innerHTML="";
+    const col=(day-1)%6, row=day>6?1:0, x=150+col*42, y=row? 176 : 212;
+    const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("transform",`translate(${x} ${y})`);
+    g.innerHTML=`<text class="drop" font-size="30" text-anchor="middle">${items[day-1]}</text>`;
+    pile.appendChild(g);
+    dl.textContent=`Day ${day}`; dc.textContent=quips[day-1];
+  }
+  tick(); setInterval(tick,1800);
+</script>
+</body>
+</html>
